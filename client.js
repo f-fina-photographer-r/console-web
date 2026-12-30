@@ -70,6 +70,10 @@ function client_() {
   each("[data-tab]", function (b) { b.onclick = function () { showTab(b.getAttribute("data-tab")); window.scrollTo(0, 0); }; });
   // 新增日程 opens the form in a dialog; closing keeps what was typed until a write goes in.
   el("add-open").onclick = function () { el("add").showModal(); };
+  document.addEventListener("click", function (e) { // a day in the month grid: 新增日程 with that date filled in
+    var b = e.target.closest && e.target.closest("[data-add-date]");
+    if (b) { setDate("f-date", b.getAttribute("data-add-date")); el("add").showModal(); }
+  });
   el("add-close").onclick = function () { el("add").close(); };
   function mode() { return (document.querySelector('input[name="mode"]:checked') || {}).value || ""; }
   function val(id) { var x = el(id); return x ? x.value : ""; }
