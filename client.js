@@ -262,7 +262,7 @@ function client_() {
       if (asked !== k) return;
       previewed = (r.ok || r.ended) && !r.refused.length ? k : null;
       idle();
-      report(r.ok + " 筆可以寫入" + ended(r), r);
+      report(started() ? r.ok + " 筆可以寫入" + ended(r) : "還沒填寫，請先填上方的欄位", r);
     });
   }
   function soon() {
