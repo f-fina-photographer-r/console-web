@@ -76,9 +76,11 @@ function client_() {
   function showTabOf(node) { var p = node && node.closest && node.closest("[data-panel]"); if (p) showTab(p.getAttribute("data-panel")); }
   each("[data-tab]", function (b) { b.onclick = function () { showTab(b.getAttribute("data-tab")); window.scrollTo(0, 0); }; });
   // 新增日程 opens the form in a dialog; closing keeps what was typed until a write goes in.
-  el("add-open").onclick = function () { el("add").showModal(); };
+  // Delegated, so a re-rendered button still works and no early click is lost.
   document.addEventListener("click", function (e) { // a day in the month grid: 新增日程 with that date filled in
-    var b = e.target.closest && e.target.closest("[data-add-date]");
+    var t = e.target.closest ? e.target : e.target.parentElement;
+    if (t && t.closest("#add-open")) return el("add").showModal();
+    var b = t && t.closest("[data-add-date]");
     if (b) { setDate("f-date", b.getAttribute("data-add-date")); el("add").showModal(); }
   });
   el("add-close").onclick = function () { el("add").close(); };
