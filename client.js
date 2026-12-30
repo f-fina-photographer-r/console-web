@@ -44,18 +44,25 @@ function client_() {
   // 本週 / 下週 of the week panel: asks the server for that range; it survives every later refresh.
   // 本月 / 下個月 too. The range is kept in the URL hash (#week, #nextweek, #month, #nextmonth); only
   // those four are read, anything else is 本週. A reload starts from the hash.
-  var HASHES = { week: "this", nextweek: "next", month: "month", nextmonth: "nextmonth" }, weekRange = "this", rangeChanged = false;
+  var HASHES = { week: "this", nextweek: "next", month: "month", nextmonth: "nextmonth" }, weekRange = "this", rangeChanged = false, rangeTimer = 0;
   var hash = typeof location !== "undefined" ? String(location.hash).slice(1) : "", fromHash = HASHES.hasOwnProperty(hash) ? HASHES[hash] : "this";
   document.addEventListener("click", function (e) {
-    var r = e.target.closest && e.target.closest("[data-range]");
-    if (!r || r.getAttribute("data-range") === weekRange) return;
-    weekRange = r.getAttribute("data-range");
+    var r = e.target.closest && e.target.closest("[data-range],[data-month]");
+    if (!r || r.disabled) return;
+    // data-month is "YYYY-MM" (any month within a year of today); "" is 今天 = 本月
+    var want = r.hasAttribute("data-month") ? (r.getAttribute("data-month") ? "m:" + r.getAttribute("data-month") : "month") : r.getAttribute("data-range");
+    if (want === weekRange) return;
+    weekRange = want;
     rangeChanged = true; // the day picked on the phone belonged to the other week
-    var h = Object.keys(HASHES).filter(function (k) { return HASHES[k] === weekRange; })[0];
+    var h = Object.keys(HASHES).filter(function (k) { return HASHES[k] === weekRange; })[0] || "month=" + weekRange.slice(2);
     try { history.replaceState(null, "", "#" + h); } catch (err) { /* a framed page may refuse; the range still holds until reload */ }
     putMemo(weekRange); // shown at once when kept; the answer below corrects it
-    refresh(null, true);
+    // rapid ◀ ▶ presses ask once, for the month they stop on (each ask is a slow server round trip)
+    clearTimeout(rangeTimer);
+    rangeTimer = setTimeout(function () { refresh(null, true); }, 200);
   });
+  // #month=2027-03 opens that month; the server falls back to 本週 when it is outside the ±12 months.
+  if (fromHash === "this" && /^month=\d{4}-\d{2}$/.test(hash)) fromHash = "m:" + hash.slice(6);
   // Opened on #nextweek / #month / #nextmonth: the page came in as 本週, so ask for the range from the hash.
   if (fromHash !== "this") setTimeout(function () { weekRange = fromHash; rangeChanged = true; refresh(null, true); }, 0);
   setTimeout(prefetch, 3000);
