@@ -100,14 +100,15 @@ section { margin: 0 0 var(--block); }
 .wordmark .logo { display: block; width: calc(var(--space) * 20); aspect-ratio: 624 / 328; background: var(--text);
   mask: url(/static/logo.png) center / contain no-repeat; print-color-adjust: exact; }
 .site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--space) * 2); }
-.site-header nav a:not(.btn), .lang { color: var(--text); text-decoration: none; }
+.site-header nav a:not(.btn), .lang { color: var(--text); text-decoration: none; letter-spacing: 0.08em; }
 .site-header nav a[aria-current] { text-decoration: underline var(--gold); }
 .site-footer { background: var(--card); padding-top: calc(var(--space) * 6); padding-bottom: calc(var(--space) * 6); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--space) * 2); text-align: center; }
 .site-footer p { flex-basis: 100%; margin: 0; }
 
 /* Two kinds of button only: primary (light fill, one per screen) and secondary (outline). */
 .btn { display: inline-block; padding: var(--space) calc(var(--space) * 3); border: 1px solid var(--text); border-radius: 0; color: var(--text); text-decoration: none; background: transparent; font: inherit; letter-spacing: 0.1em; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }  /* a long label (the email address) wrapped nowhere and pushed the page past 320px */
-.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transition: filter var(--dur-1); }
+.btn-primary:hover { filter: brightness(1.08); }
 .qr { margin: calc(var(--space) * 2) 0; }
 .qr svg { display: block; }  /* segno writes a fixed size and no viewBox */
 /* About page: Fina's photo in a plain one-line frame, the name beneath it. */
@@ -181,7 +182,7 @@ dialog button { font: inherit; margin: var(--space); color: var(--text); backgro
   .site-header { position: fixed; top: 0; bottom: 0; left: 0; width: var(--sidebar); flex-direction: column; align-items: flex-end; flex-wrap: nowrap; padding: calc(var(--space) * 6) var(--group); text-align: right; overflow-y: auto; }
   .wordmark { margin: 0 0 var(--group); align-items: center; }
   .site-header nav { flex-direction: column; align-items: flex-end; gap: var(--space); }
-  .site-header nav .btn { margin-top: var(--space); }
+  .site-header nav .btn { margin-top: calc(var(--space) * 3); }
   main, .site-footer { margin-left: var(--sidebar); }
   main { max-width: calc(var(--max) + var(--sidebar)); }
 }
