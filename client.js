@@ -324,8 +324,14 @@ function client_() {
     // The line must end: "重新讀取中…" with nothing to replace it read as a page stuck loading (2026-11-17).
     if (t.hasAttribute("data-reload")) { note([["muted", "重新讀取中…"]]); return refresh(function () { note([["", "已重新讀取"]]); }); }
     if (t.hasAttribute("data-open")) {
-      var tool = document.querySelector("[data-live=" + t.getAttribute("data-open") + "]");
-      if (tool) { showTabOf(tool); tool.open = true; tool.scrollIntoView({ block: "center" }); }
+      // "tool-work|B7": open the tool and, for 作業紀錄, pick that order and land on 拍攝分鐘 (fewer clicks).
+      var want = t.getAttribute("data-open").split("|");
+      var tool = document.querySelector("[data-live=" + want[0] + "]");
+      if (tool) {
+        showTabOf(tool); tool.open = true; tool.scrollIntoView({ block: "center" });
+        var orders = want[1] && el("w-id"), shot = orders && el("w-shootMin");
+        if (orders && Array.prototype.some.call(orders.options, function (o) { return o.value === want[1]; })) { orders.value = want[1]; if (shot) shot.focus(); }
+      }
       return;
     }
     var p = t.getAttribute("data-book").split("|"), pick = el("b-id");
