@@ -36,6 +36,22 @@ function client_() {
       wealthTimer = setTimeout(wealthHide, 60000);
     }, function (err) { el("wealth-line").textContent = "失敗：" + err.message; });
   });
+  // 搜尋: hides the lines of 待處理 and 行程 that do not contain every word typed. It reads only the text
+  // already on the page (masked by the server), so nothing new can leak; a refresh re-applies it.
+  function matchWords(text, q) {
+    var words = String(q).toLowerCase().split(/\s+/).filter(Boolean), t = String(text).toLowerCase();
+    return words.every(function (w) { return t.indexOf(w) >= 0; });
+  }
+  function applySearch() {
+    var box = el("q"), q = box ? box.value : "";
+    each("#todo li, .agenda li", function (li) { li.hidden = !matchWords(li.textContent, q); });
+    each("#todo details", function (d) { if (q.trim()) d.open = true; });
+    each(".agenda h3", function (h) {
+      var ul = h.nextElementSibling;
+      h.hidden = !!(q.trim() && ul && ul.tagName === "UL" && !ul.querySelector("li:not([hidden])"));
+    });
+  }
+  if (el("q")) el("q").addEventListener("input", applySearch);
   function showTab(name) {
     wealthHide();
     each("[data-panel]", function (p) { p.hidden = p.getAttribute("data-panel") !== name; });
@@ -226,6 +242,7 @@ function client_() {
         if (fresh && x.open) fresh.open = true; // an opened 每週固定 stays open
         if (fresh) x.replaceWith(fresh);
       });
+      applySearch();
       // A week folded or opened in the month list stays as the user left it (a switch of range starts over).
       if (kept.length) each("[data-seg]", function (s) { s.open = kept.indexOf(s.getAttribute("data-seg")) >= 0; });
       var again = day && document.querySelector('[data-pick="' + day + '"]'); // the day picked on the phone stays picked
